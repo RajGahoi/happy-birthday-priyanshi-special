@@ -191,7 +191,17 @@ let lt=0;addEventListener('pointermove',e=>{const n=Date.now();if(n-lt<90||!on()
 </script>
 </head><body class="lock">
 <svg width="0" height="0" style="position:absolute"><clipPath id="hc" clipPathUnits="objectBoundingBox"><path d="M.5,.97C.1,.68 0,.45 0,.29C0,.11 .12,0 .26,0C.38,0 .46,.07 .5,.16C.54,.07 .62,0 .74,0C.88,0 1,.11 1,.29C1,.45 .9,.68 .5,.97Z"/></clipPath><symbol id="bw" viewBox="0 0 100 60"><path d="M50 30C35 0 5 5 8 30C5 55 35 60 50 30Z" fill="#d81f3a"/><path d="M50 30C65 0 95 5 92 30C95 55 65 60 50 30Z" fill="#d81f3a"/><path d="M45 38L36 58L50 50ZM55 38L64 58L50 50Z" fill="#b8162f"/><circle cx="50" cy="30" r="9" fill="#a8132b"/></symbol></svg>
-<div id="gate"><div><p class="hw" style="font-size:2.2rem;margin:0">for Priyanshi ♥</p><div class="env" id="env"><span class="cm">📷</span><span class="bq">💐</span><div class="cd">Happy<br>Birthday</div><div class="pkt"></div><div class="fl"></div><div class="sl">♥</div></div><p class="ck">click me!</p></div></div>
+<div id="gate"><div><p class="hw" style="font-size:2.2rem;margin:0">for Priyanshi ♥</p>
+<div id="pw-box" style="margin: 1.5rem auto 1rem; max-width: 300px; display: flex; flex-direction: column; gap: 0.7rem; align-items: center; z-index: 10;">
+  <input type="text" id="pw-input" placeholder="Enter Secret Code (e.g. priyu)..." style="width: 100%; padding: 0.75rem 1.2rem; border-radius: 25px; border: 2px solid #ffccd5; background: #fff; color: #7d0f18; font-size: 1.05rem; text-align: center; outline: none; font-family: 'Caveat', cursive; font-weight: 700; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+  <p style="font-size: 0.95rem; color: #ffe6eb; font-family: 'Caveat', cursive; font-weight: 700; margin: -0.2rem 0 0;">(e.g. priyu)</p>
+  <button id="pw-submit" style="padding: 0.5rem 2rem; border-radius: 25px; border: none; background: linear-gradient(135deg, #ff5a72, #d81f3a); color: #fff; font-weight: bold; cursor: pointer; font-size: 1.1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-family: 'Caveat', cursive;">Unlock 💌</button>
+  <p id="pw-err" style="color: #ffccd5; font-size: 1rem; min-height: 1.2em; font-family: 'Caveat', cursive; font-weight: 700; margin: 0;"></p>
+</div>
+<div id="unlocked-gate" style="display: none;">
+<div class="env" id="env"><span class="cm">📷</span><span class="bq">💐</span><div class="cd">Happy<br>Birthday</div><div class="pkt"></div><div class="fl"></div><div class="sl">♥</div></div><p class="ck">click me!</p>
+</div>
+</div></div>
 <main>
 <div class="bind rv"><div class="pg"><svg class="bow" style="left:14px;top:10px"><use href="#bw"/></svg>
  <div class="big">Happy<br>Birthday</div><div class="nm2">Priyanshi ♥</div><div class="tx">Today is all about you.<br>I made you a tiny scrapbook of everything I love about you, so scroll slowly and smile a lot.</div></div>
@@ -213,6 +223,26 @@ document.querySelectorAll('[data-p]').forEach(i=>i.src=P[i.dataset.p]);
 let AC,MG;const ac=()=>{try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.9;const cp=AC.createDynamicsCompressor();MG.connect(cp);cp.connect(AC.destination)}if(AC.state!=='running')AC.resume();return AC}catch(e){return null}};['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>ac(),{passive:true}));const tone=(f,d=.25,v=.1)=>{const A=ac();if(!A)return;try{const t=A.currentTime,g=A.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(v*2.2,.5),t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.25);g.connect(MG);[['sine',1,1],['triangle',2,.25]].forEach(([ty,m,a])=>{const o=A.createOscillator(),h=A.createGain();o.type=ty;o.frequency.value=f*m;h.gain.value=a;o.connect(h);h.connect(g);o.start(t);o.stop(t+d+.3)})}catch(e){}};
 function boom(x,y,n=30){for(let i=0;i<n;i++){const e=document.createElement('span');e.className='spk';e.textContent=['❤️','✨','🎀','🌹','🤍'][i%5];e.style.cssText+=`left:${x}px;top:${y}px;font-size:${14+R()*16}px`;document.body.append(e);const a=R()*6.28,d=60+R()*170;e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+60}px) rotate(${R()*360}deg) scale(.3)`,opacity:0}],{duration:1100+R()*600,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>e.remove()}tone(500+R()*400,.15,.05)}
 $('#env').onclick=async()=>{$('#env').classList.add('open');try{startPlay()}catch(e){}$('.ck').textContent='♥';boom(innerWidth/2,innerHeight/2,40);await sleep(1700);$('#gate').classList.add('gone');document.body.classList.remove('lock');scrollTo(0,0)};
+// password protection
+const pwBox=$('#pw-box'),pwInput=$('#pw-input'),pwSubmit=$('#pw-submit'),pwErr=$('#pw-err'),unlockedGate=$('#unlocked-gate');
+function checkPassword(){
+  const val=(pwInput?pwInput.value:'').trim().toLowerCase();
+  if(val==='priyu'){
+    if(pwBox)pwBox.style.display='none';
+    if(unlockedGate){
+      unlockedGate.style.display='block';
+      boom(innerWidth/2,innerHeight/2,30);
+    }
+  }else{
+    if(pwErr)pwErr.textContent='Oops! Wrong secret code 🔒';
+    if(pwInput){
+      pwInput.style.borderColor='#ff3b5c';
+      setTimeout(()=>{if(pwInput)pwInput.style.borderColor='#ffccd5'},1500);
+    }
+  }
+}
+if(pwSubmit)pwSubmit.onclick=checkPassword;
+if(pwInput)pwInput.onkeydown=e=>{if(e.key==='Enter')checkPassword()};
 const B='<svg class="bow" style="left:-12px;top:-14px"><use href="#bw"/></svg>',pol=(i,c,r,s)=>`<div class="pl rv" style="--r:${r}deg"><img src="${P[i]}"><p>${c}</p><span class="st">${s}</span></div>`,note=(t,r)=>`<div class="nt rv" style="--r:${r}deg">${B}${t}</div>`;
 const film=ids=>`<div class="film rv">${ids.map(i=>`<img src="${P[i]}">`).join('')}</div>`;
 const cass=`<div class="cass rv" id="cass"><div class="lb">Priyanshi’s<br>birthday mix ♫</div><div class="rl"></div><div class="rl"></div></div>`;
